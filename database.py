@@ -31,3 +31,34 @@ def executar_sql(sql, parametros=()):
             cursor.close()
 
         conexao.close()
+
+
+
+def executar_comando(sql, parametros=()):
+    conexao = mysql.connector.connect(
+        host=os.environ["DB_HOST"],
+        port=int(os.environ["DB_PORT"]),
+        database=os.environ["DB_NAME"],
+        user=os.environ["DB_USER"],
+        password=os.environ["DB_PASSWORD"]
+    )
+
+    cursor = None
+
+    try:
+        cursor = conexao.cursor()
+        cursor.execute(sql, parametros)
+
+        conexao.commit()
+
+        return cursor.rowcount
+
+    except Exception:
+        conexao.rollback()
+        raise
+
+    finally:
+        if cursor is not None:
+            cursor.close()
+
+        conexao.close()
